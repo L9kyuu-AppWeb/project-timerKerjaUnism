@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jam Digital Estetik</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
+            color: var(--text-color);
+            font-family: 'Outfit', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 5vw 8vw;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+            width: 90%;
+            max-width: 1200px;
+        }
+
+        .container:hover {
+            transform: scale(1.02);
+        }
+
+        .clock-wrapper {
+            position: relative;
+        }
+
+        #clock {
+            /* Responsif: Minimal 4rem, Ideal 18vw, Maksimal 14rem */
+            font-size: clamp(4rem, 18vw, 14rem);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            background: -webkit-linear-gradient(90deg, #e2e8f0, #94a3b8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .date-wrapper {
+            margin-top: 1vh;
+            /* Responsif: Minimal 1rem, Ideal 2.5vw, Maksimal 2.5rem */
+            font-size: clamp(1rem, 2.5vw, 2.5rem);
+            font-weight: 200;
+            color: var(--accent-color);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 2rem;
+                width: 95%;
+            }
+        }
+
+        /* Subtle glowing animation for the background */
+        @keyframes drift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .prayer-times {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .prayer-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 1rem;
+            min-width: 100px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .prayer-item.active {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: var(--accent-color);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px -5px rgba(56, 189, 248, 0.2);
+        }
+
+        .prayer-name {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            margin-bottom: 0.5rem;
+        }
+
+        .prayer-time {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            color: #ffffff;
+            padding: 3rem;
+            border-radius: 2rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 50px rgba(239, 68, 68, 0.6);
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 800;
+            text-align: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 80%;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+        }
+
+        .notification.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+            animation: pulse-alert 2s infinite;
+        }
+
+        @keyframes pulse-alert {
+            0% {
+                box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            50% {
+                box-shadow: 0 0 60px rgba(239, 68, 68, 0.9);
+                transform: translate(-50%, -50%) scale(1.05);
+            }
+
+            100% {
+                box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .prayer-times {
+                gap: 1rem;
+                margin-top: 2rem;
+            }
+
+            .prayer-item {
+                padding: 0.8rem;
+                min-width: 80px;
+            }
+
+            .prayer-time {
+                font-size: 1.2rem;
+            }
+        }
+
+        .test-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-color);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            opacity: 0.5;
+            font-size: 0.8rem;
+            z-index: 100;
+        }
+
+        .test-btn:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="clock-wrapper">
+            <div id="clock">00:00:00</div>
+        </div>
+        <div class="date-wrapper">
+            <div id="date">Memuat tanggal...</div>
+        </div>
+
+
+
+        <div class="prayer-times" id="prayer-list">
+            <!-- Prayer times will be injected here -->
+            <div class="prayer-item">Loading...</div>
+        </div>
+
+        <div style="margin-top: 1rem; font-size: 0.8rem; opacity: 0.5;">
+            Jadwal Sholat: Banjarmasin
+        </div>
+    </div>
+
+    <div id="notification" class="notification">WAKTUNYA ISTIRAHAT!</div>
+    <button id="test-btn" class="test-btn" onclick="toggleTestNotification()">Test Notifikasi</button>
+
+    <script>
+        const API_URL = 'https://api.aladhan.com/v1/timingsByCity?city=Banjarmasin&country=Indonesia&method=20';
+        // Method 20 is suitable for Indonesia (Kemenag) if available, otherwise defaults usually work well.
+        // Note: Aladhan supports method 20 for Kemenag RI.
+
+        let prayerTimesData = null;
+        let isTesting = false;
+
+        async function fetchPrayerTimes() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                if (data && data.data && data.data.timings) {
+                    prayerTimesData = data.data.timings;
+                    renderPrayerTimes();
+                }
+            } catch (error) {
+                console.error('Error fetching prayer times:', error);
+                document.getElementById('prayer-list').innerHTML = '<div class="prayer-item">Gagal memuat jadwal</div>';
+            }
+        }
+
+        function renderPrayerTimes() {
+            if (!prayerTimesData) return;
+
+            const prayersToShow = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+            const prayerNamesIndo = {
+                'Fajr': 'Subuh',
+                'Dhuhr': 'Dzuhur',
+                'Asr': 'Ashar',
+                'Maghrib': 'Maghrib',
+                'Isha': 'Isya'
+            };
+
+            const container = document.getElementById('prayer-list');
+            container.innerHTML = '';
+
+            const now = new Date();
+            const currentHours = now.getHours();
+            const currentMinutes = now.getMinutes();
+            const currentTimeVal = currentHours * 60 + currentMinutes;
+
+            let nextPrayerFound = false;
+
+            prayersToShow.forEach(prayer => {
+                const timeStr = prayerTimesData[prayer];
+                const [pHours, pMinutes] = timeStr.split(':').map(Number);
+                const pTimeVal = pHours * 60 + pMinutes;
+
+                const isActive = !nextPrayerFound && pTimeVal > currentTimeVal;
+                if (isActive) nextPrayerFound = true;
+
+                // Simple check for "current" prayer range can be complex,
+                // for now let's highlight the *next* prayer or just list them.
+                // Alternatively, highlight based on if we are currently IN that prayer time window?
+                // Let's highlight the NEXT prayer for utility.
+
+                const div = document.createElement('div');
+                div.className = `prayer-item ${isActive ? 'active' : ''}`;
+                div.innerHTML = `
+                    <div class="prayer-name">${prayerNamesIndo[prayer]}</div>
+                    <div class="prayer-time">${timeStr}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        let testState = 0; // 0: Off, 1: Istirahat, 2: Persiapan, 3: Pulang, 4: Sholat
+
+        function toggleTestNotification() {
+            testState = (testState + 1) % 5;
+            const btn = document.getElementById('test-btn');
+
+            const states = [
+                "Test Notifikasi",
+                "Stop Test (Istirahat)",
+                "Stop Test (Persiapan)",
+                "Stop Test (Pulang)",
+                "Stop Test (Jelang Sholat)"
+            ];
+            btn.textContent = states[testState] === "Test Notifikasi" ? "Test Notifikasi" : states[testState];
+
+            updateTime();
+        }
+
+        function updateTime() {
+            const now = new Date();
+
+            // Time
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            const timeString = `${hours}:${minutes}:${seconds}`;
+            document.getElementById('clock').textContent = timeString;
+
+            // Date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('id-ID', options);
+            document.getElementById('date').textContent = dateString;
+
+            // Notification Logic
+            const notifElement = document.getElementById('notification');
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentTotalMinutes = currentHour * 60 + currentMinute;
+
+            let message = "";
+            let showNotif = false;
+            let customClass = ""; // For potential future styling differentiation
+
+            // Logic Check
+            if (testState !== 0) {
+                showNotif = true;
+                if (testState === 1) message = "WAKTUNYA ISTIRAHAT! (TEST)";
+                else if (testState === 2) message = "PERSIAPAN PULANG! (TEST)";
+                else if (testState === 3) message = "WAKTUNYA PULANG! (TEST)";
+                else if (testState === 4) message = "3 MENIT MENUJU ASHAR! (TEST)"; // Example
+            } else {
+                // Realtime Logic
+
+                // 12:00 - 12:59 : Istirahat
+                if (currentHour === 12) {
+                    message = "WAKTUNYA ISTIRAHAT!";
+                    showNotif = true;
+                }
+                // 16:00 - 16:29 : Persiapan Pulang
+                else if (currentHour === 16 && currentMinute < 30) {
+                    message = "PERSIAPAN PULANG!";
+                    showNotif = true;
+                }
+                // 16:30 - 16:59 : Waktunya Pulang (Assuming 30 mins duration)
+                else if (currentHour === 16 && currentMinute >= 30) {
+                    message = "WAKTUNYA PULANG!";
+                    showNotif = true;
+                }
+
+                // Prayer Time Logic (3 Minutes Before)
+                if (prayerTimesData) {
+                    const prayersCheck = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+                    const prayerNamesIndoUpper = {
+                        'Fajr': 'SUBUH',
+                        'Dhuhr': 'DZUHUR',
+                        'Asr': 'ASHAR',
+                        'Maghrib': 'MAGHRIB',
+                        'Isha': 'ISYA'
+                    };
+
+                    prayersCheck.forEach(prayer => {
+                        const timeStr = prayerTimesData[prayer];
+                        const [pHours, pMinutes] = timeStr.split(':').map(Number);
+                        const prayerTotalMinutes = pHours * 60 + pMinutes;
+
+                        // Check if specifically 3 minutes before
+                        // Note: Only checking same day. 
+                        const diff = prayerTotalMinutes - currentTotalMinutes;
+
+                        if (diff === 3) {
+                            // High priority override or strictly sequential? 
+                            // Assuming prayer notification is very important.
+                            // But usually doesn't conflict with 12:00 or 16:00 notification priorities except maybe Dzuhur/Ashar intersection.
+                            // Let's allow overwrite if it's the specific 3 minute window.
+                            message = `3 MENIT MENUJU ${prayerNamesIndoUpper[prayer]}!`;
+                            showNotif = true;
+                        }
+                    });
+                }
+            }
+
+            if (showNotif) {
+                notifElement.textContent = message;
+                notifElement.classList.add('show');
+            } else {
+                notifElement.classList.remove('show');
+            }
+
+            // Refresh prayer status highlighting every minute
+            if (seconds === '00') {
+                renderPrayerTimes();
+            }
+        }
+
+        // Fetch prayer times initially
+        fetchPrayerTimes();
+
+        setInterval(updateTime, 1000);
+        updateTime();
+    </script>
+</body>
+
+</html>
